@@ -6,6 +6,8 @@ the module and the processor to your hardware before programming. For example,
 
 ## mcc/4 v2.2.0
 
+[Download mcc/4 v2.2.0 for ATtiny412](mcc-4_ATtiny412_v2.2.0.hex)
+
 - Fixed a MIDI-CV lockup that could occur when playing chords or rapidly overlapping notes.
 - Releasing a note now restores the most recently played key still held, with its original velocity.
 - All 128 MIDI notes now work in MIDI-CV mode. Notes 24–72 cover 0–4 V at
