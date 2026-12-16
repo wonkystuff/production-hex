@@ -1,15 +1,66 @@
-# production-hex
+# WonkyStuff module firmware
 
-Public repo for hex firmware files used in non open-source wonkystuff modules. There may be occasional revisions in the case that bugs are found or extra functionality added.
+This archive contains Intel HEX firmware for WonkyStuff modules. Match both
+the module and the processor to your hardware before programming. For example,
+`mcc-4_ATtiny412_v2.2.0.hex` is version 2.2.0 for the mcc/4 with an ATtiny412.
 
-Filename includes module name, target processor and version.
+## mcc/4 v2.2.0
 
-Revised programming instructions (assumes that you have access to programming hardware — sorry!)
+- Fixed a MIDI-CV lockup that could occur when playing chords or rapidly overlapping notes.
+- Releasing a note now restores the most recently played key still held, with its original velocity.
+- All 128 MIDI notes now work in MIDI-CV mode. Notes 24–72 cover 0–4 V at
+  1 V/octave with pitch bend centred. Notes outside that range move by whole
+  octaves until they fit. For example, 23 plays as 35 and 73 plays as 61.
+  Keys that produce the same pitch can still be released independently.
+- The Learn button now filters switch bounce and saves while held. The MIDI
+  parser also handles interrupted messages and System Exclusive data more reliably.
 
-1. Download avrdude for your computer from the [avrdude GitHub](https://github.com/avrdudes/avrdude)
-1. Download the firmware from here (or the whole archive) as needed
-1. Attach the module to the programming hardware - updi or icsp as appropriate
-1. Run `progupdi.sh` with the firmware file as necessary
+### Selecting and saving a mode
+
+1. Tap and release Learn. Within four seconds, play a note for MIDI-CV,
+   send a CC with a nonzero controller number to select the first of four
+   controllers, or send pitch bend to select it for the first output.
+   If the window expires, the current settings stay active.
+2. In MIDI-CV mode, send CC 68 with value 127 for legato or 0 for a brief
+   gate retrigger on each new note.
+3. To keep the settings after power-off, hold Learn until the LED goes out
+   (about four seconds), then release. The module saves once during the hold.
+
+## Programming
+
+Download the raw `.hex` file and keep its original filename. Use the
+programming interface for your module (UPDI or ICSP).
+
+### Serial UPDI example for mcc/4
+
+Use [AVRDUDE](https://github.com/avrdudes/avrdude) with support for
+`serialupdi` and the ATtiny412. Connect the programmer to the module.
+From the directory containing the HEX file, replace `PORT` with your
+programmer's serial port. The first command checks communication. The
+second writes the firmware and verifies it.
+
+```sh
+avrdude -p t412 -c serialupdi -P PORT -n
+avrdude -p t412 -c serialupdi -P PORT -U flash:w:mcc-4_ATtiny412_v2.2.0.hex:i
+```
+
+Check that verification succeeds before disconnecting the programmer.
+
+### Included UPDI helper
+
+If you have megaTinyCore installed through the Arduino IDE, you can also
+use the included [progUpdi.sh](progUpdi.sh) and [progUpdi.py](progUpdi.py).
+Run the wrapper from the repository directory with the Arduino packages
+directory, serial port and HEX filename. For example, on macOS:
+
+```sh
+bash progUpdi.sh ~/Library/Arduino15 /dev/cu.usbserial-21130 mcc-4_ATtiny412_v2.2.0.hex
+```
+
+The helper reads the processor name from the filename. For ICSP modules,
+use your ICSP programmer's instructions for the target processor.
+
+## Earlier updates
 
 - 2023/12/10 - Initial commit of all MIDI hex files
 - 2023/12/10 - Corrected MIDI-CV mode on mcc/4 (v1.1.1)
