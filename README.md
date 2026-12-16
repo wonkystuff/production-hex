@@ -2,7 +2,28 @@
 
 This archive contains Intel HEX firmware for WonkyStuff modules. Match both
 the module and the processor to your hardware before programming. For example,
-`mcc-4_ATtiny412_v2.2.0.hex` is version 2.2.0 for the mcc/4 with an ATtiny412.
+`mcc-4_ATtiny412_v2.3.0.hex` is version 2.3.0 for the mcc/4 with an ATtiny412.
+
+## MIDI firmware updates
+
+| Module | Processor | Firmware |
+| --- | --- | --- |
+| mcc/4 | ATtiny412 | [v2.3.0](mcc-4_ATtiny412_v2.3.0.hex) |
+| mco/1 | ATtiny412 | [v3.1.0](mco-1_ATtiny412_v3.1.0.hex) |
+| mco/1b | ATtiny814 | [v1.1.0](mco-1b_ATtiny814_v1.1.0.hex) |
+| mtr/8 | ATtiny412 | [v2.1.0](mtr-8_ATtiny412_v2.1.0.hex) |
+| playa | ATtiny3217 | [v1.2.0](playa_ATtiny3217_v1.2.0.hex) |
+
+All five modules now preserve queued MIDI bytes if another byte arrives
+when the receive buffer is full. Previously, a write at the end of the
+buffer could make all 31 waiting bytes disappear.
+
+The mco/1 and mco/1b also restore the correct held note and velocity
+when overlapping keys are released. In poly-chain mode the mco/1b
+preserves System Exclusive data and real-time messages such as MIDI Clock
+even when a clock tick arrives between the pitch and velocity bytes.
+
+For mcc/4, v2.3.0 includes the changes below plus the receive buffer fix.
 
 ## mcc/4 v2.2.0
 
@@ -43,7 +64,7 @@ second writes the firmware and verifies it.
 
 ```sh
 avrdude -p t412 -c serialupdi -P PORT -n
-avrdude -p t412 -c serialupdi -P PORT -U flash:w:mcc-4_ATtiny412_v2.2.0.hex:i
+avrdude -p t412 -c serialupdi -P PORT -U flash:w:mcc-4_ATtiny412_v2.3.0.hex:i
 ```
 
 Check that verification succeeds before disconnecting the programmer.
@@ -54,7 +75,7 @@ With AVRDUDE on your PATH, the two-argument form selects the ATtiny part
 from the original filename and uses Serial UPDI.
 
 ```sh
-./progUpdi.sh PORT mcc-4_ATtiny412_v2.2.0.hex
+./progUpdi.sh PORT mcc-4_ATtiny412_v2.3.0.hex
 ```
 
 If you have megaTinyCore installed through the Arduino IDE, you can also
@@ -63,7 +84,7 @@ Run the wrapper from the repository directory with the Arduino packages
 directory, serial port and HEX filename. For example, on macOS:
 
 ```sh
-bash progUpdi.sh ~/Library/Arduino15 /dev/cu.usbserial-21130 mcc-4_ATtiny412_v2.2.0.hex
+bash progUpdi.sh ~/Library/Arduino15 /dev/cu.usbserial-21130 mcc-4_ATtiny412_v2.3.0.hex
 ```
 
 The helper reads the processor name from the filename. For ICSP modules,
@@ -72,7 +93,7 @@ use your ICSP programmer's instructions for the target processor.
 ## Checking downloads
 
 Compare your file's SHA-256 digest with [SHA256SUMS](SHA256SUMS).
-For example, on macOS run `shasum -a 256 mcc-4_ATtiny412_v2.2.0.hex`.
+For example, on macOS run `shasum -a 256 mcc-4_ATtiny412_v2.3.0.hex`.
 
 When preparing a release, stage the chosen HEX and README together.
 Run `python3 checksums.py --write`, stage `SHA256SUMS`, then run
