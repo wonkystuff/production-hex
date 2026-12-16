@@ -50,6 +50,13 @@ Check that verification succeeds before disconnecting the programmer.
 
 ### Included UPDI helper
 
+With AVRDUDE on your PATH, the two-argument form selects the ATtiny part
+from the original filename and uses Serial UPDI.
+
+```sh
+./progUpdi.sh PORT mcc-4_ATtiny412_v2.2.0.hex
+```
+
 If you have megaTinyCore installed through the Arduino IDE, you can also
 use the included [progUpdi.sh](progUpdi.sh) and [progUpdi.py](progUpdi.py).
 Run the wrapper from the repository directory with the Arduino packages
@@ -61,6 +68,16 @@ bash progUpdi.sh ~/Library/Arduino15 /dev/cu.usbserial-21130 mcc-4_ATtiny412_v2.
 
 The helper reads the processor name from the filename. For ICSP modules,
 use your ICSP programmer's instructions for the target processor.
+
+## Checking downloads
+
+Compare your file's SHA-256 digest with [SHA256SUMS](SHA256SUMS).
+For example, on macOS run `shasum -a 256 mcc-4_ATtiny412_v2.2.0.hex`.
+
+When preparing a release, stage the chosen HEX and README together.
+Run `python3 checksums.py --write`, stage `SHA256SUMS`, then run
+`python3 checksums.py`. The check uses the Git index so local development
+images stay outside the manifest.
 
 ## Earlier updates
 
