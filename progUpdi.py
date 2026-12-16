@@ -30,16 +30,20 @@ if args.port == "" or args.file == "" or args.mtc == "":
 hex_file = args.file
 serialPort = args.port
 
-parts = hex_file.split(".")[0].split("_")
+parts = os.path.basename(hex_file).split("_")
+if len(parts) < 3 or not os.path.isfile(hex_file):
+    parser.error("Expected an existing versioned HEX file")
 device = parts[1].lower()
 
-progpy = glob.glob(os.path.join(args.mtc, "**/prog.py"), recursive=True)[0]
+scripts = glob.glob(os.path.join(args.mtc, "**/prog.py"), recursive=True)
+if not scripts:
+    parser.error("Cannot locate prog.py in megaTinyCore")
 
-subprocess.call(
+subprocess.run(
     [
-        "python3",
+        sys.executable,
         "-u",
-        progpy,
+        scripts[0],
         "-t",
         "uart",
         "-u",
@@ -52,5 +56,6 @@ subprocess.call(
         hex_file,
         "-a",
         "write",
-    ]
+    ],
+    check=True,
 )
