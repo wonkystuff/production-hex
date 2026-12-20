@@ -9,7 +9,7 @@ the module and the processor to your hardware before programming. For example,
 | Module | Processor | Firmware |
 | --- | --- | --- |
 | mcc/4 | ATtiny412 | [v2.4.0](mcc-4_ATtiny412_v2.4.0.hex) |
-| mco/1 | ATtiny412 | [v3.2.0](mco-1_ATtiny412_v3.2.0.hex) |
+| mco/1 | ATtiny412 | [v3.2.0](mco-1_ATtiny412_v3.2.0.hex) · [Check the clock fuse](#mco1-clock-fuse) |
 | mco/1b | ATtiny814 | [v1.2.0](mco-1b_ATtiny814_v1.2.0.hex) |
 | mtr/8 | ATtiny412 | [v2.1.0](mtr-8_ATtiny412_v2.1.0.hex) |
 | playa | ATtiny3217 | [v1.2.0](playa_ATtiny3217_v1.2.0.hex) |
@@ -72,6 +72,39 @@ The current mcc/4 firmware also includes the changes below.
 
 Download the raw `.hex` file and keep its original filename. Use the
 programming interface for your module (UPDI or ICSP).
+
+### MCO/1 clock fuse
+
+**Original MCO/1 (ATtiny412) only.** Do not use this procedure for the
+MCO/1b or other modules with the same processor.
+
+MCO/1 versions 3.0.0 through 3.2.0 require a 20 MHz oscillator. The earlier
+1.x and 2.x files here expect 16 MHz. Uploading the HEX alone leaves the
+clock fuse unchanged. If MIDI stops working after upgrading to v3, check
+the oscillator setting before reflashing.
+
+With [AVRDUDE](https://github.com/avrdudes/avrdude) and Serial UPDI,
+replace `PORT` with your programmer's serial port. First read the
+oscillator fuse (OSCCFG).
+
+```sh
+avrdude -p t412 -c serialupdi -P PORT -U fuse2:r:-:h
+```
+
+- **`0x2` (20 MHz)** is already correct for v3. No change is needed.
+- **`0x1` (16 MHz)** needs the command below for v3.
+- For any other value or a read error, stop and check before writing.
+
+Only if you read `0x1` and are using v3, set the oscillator to 20 MHz.
+
+```sh
+avrdude -p t412 -c serialupdi -P PORT -U fuse2:w:0x02:m
+```
+
+This writes only fuse 2. Check that AVRDUDE verifies the write, then
+power-cycle the module and try MIDI again. If v3 is already installed,
+there is no need to upload the HEX again. Returning to a 1.x or 2.x
+image also requires restoring the 16 MHz setting.
 
 ### Serial UPDI example for mcc/4
 
