@@ -8,11 +8,30 @@ the module and the processor to your hardware before programming. For example,
 
 | Module | Processor | Firmware |
 | --- | --- | --- |
+| pa/4 | ATtiny1616 | [v1.1.0](pa4_ATtiny1616_v1.1.0.hex) |
 | mcc/4 | ATtiny412 | [v2.4.0](mcc-4_ATtiny412_v2.4.0.hex) |
 | mco/1 | ATtiny412 | [v3.2.0](mco-1_ATtiny412_v3.2.0.hex) · [Check the clock fuse](#mco1-clock-fuse) |
 | mco/1b | ATtiny814 | [v1.2.0](mco-1b_ATtiny814_v1.2.0.hex) |
 | mtr/8 | ATtiny412 | [v2.1.0](mtr-8_ATtiny412_v2.1.0.hex) |
 | playa | ATtiny3217 | [v1.2.0](playa_ATtiny3217_v1.2.0.hex) |
+
+### pa/4 v1.1.0
+
+PA/4 now switches outputs during the MIDI stop bit for more reliable
+routing during sustained traffic. Retriggers reuse the assigned voice,
+and unmatched releases leave other assignments intact. All Sound Off
+(CC 120) and All Notes Off (CC 123) clear assignments. After a receive
+error, PA/4 clears assignments and queues All Notes Off on the last
+known channel, if available.
+
+A short button press cycles modes. To select a mode over MIDI, send
+`F0 00 22 13 00 04 01 mm F7` (hex). Use `00` for UNISON, `01` for LOWEST,
+`02` for NEXT or `03` for PROF. Held assignments stay in place. A long
+press saves the selection. Otherwise, power cycling recalls the saved mode.
+
+PA/4 forwards the command to all outputs, so chained PA/4 units can
+respond too. Avoid sending it to [v1.0.0](pa4_ATtiny1616_v1.0.0.hex)
+units, which can interpret SysEx data as notes.
 
 ### mcc/4 v2.4.0, mco/1 v3.2.0 and mco/1b v1.2.0
 
