@@ -22,11 +22,12 @@ one of these complete SysEx messages in hex.
 
 | Mode | Message |
 | --- | --- |
-| MIDI CC | `F0 00 22 13 00 05 01 00 bb F7` |
-| Note-on | `F0 00 22 13 00 05 01 01 F7` |
+| CC Mode | `F0 00 22 13 00 05 01 00 bb F7` |
+| Note Mode | `F0 00 22 13 00 05 01 01 F7` |
 
 Replace `bb` with the first controller number from `01` to `7C` (1–124
-decimal). For example, `0A` selects CC10–13.
+decimal). For example, `0A` selects CC10–13. In v2.5.0, use Learn and move
+the pitch wheel to select Pitch Bend Mode.
 
 Each selection clears held notes, cancels any trigger, centres pitch bend
 and zeros all four outputs, even when reselecting the current mode.
@@ -59,8 +60,8 @@ units, which can interpret SysEx data as notes.
 All Notes Off (CC 123) releases held notes, lowers gate and trigger, and
 cancels any pending gate pulse on all three modules.
 
-- **mcc/4** applies All Notes Off in MIDI-CV mode and keeps the last pitch
-  and velocity. In controller mode, CC 123 is still available for mapping.
+- **mcc/4** applies All Notes Off in Note Mode and keeps the last pitch
+  and velocity. In CC Mode, CC 123 is still available for mapping.
 - **mco/1 and mco/1b** now play all 128 MIDI notes. Notes outside 1–105
   move by whole octaves into range. For example, 0 plays as 12 and 106
   plays as 94. Note Off still uses the original key number.
@@ -88,9 +89,9 @@ The current mcc/4 firmware also includes the changes below.
 
 [Download mcc/4 v2.2.0 for ATtiny412](mcc-4_ATtiny412_v2.2.0.hex)
 
-- Fixed a MIDI-CV lockup that could occur when playing chords or rapidly overlapping notes.
+- Fixed a lockup in Note Mode that could occur when playing chords or rapidly overlapping notes.
 - Releasing a note now restores the most recently played key still held, with its original velocity.
-- All 128 MIDI notes now work in MIDI-CV mode. Notes 24–72 cover 0–4 V at
+- All 128 MIDI notes now work in Note Mode. Notes 24–72 cover 0–4 V at
   1 V/octave with pitch bend centred. Notes outside that range move by whole
   octaves until they fit. For example, 23 plays as 35 and 73 plays as 61.
   Keys that produce the same pitch can still be released independently.
@@ -99,11 +100,15 @@ The current mcc/4 firmware also includes the changes below.
 
 ### Selecting and saving a mode
 
-1. Tap and release Learn. Within four seconds, play a note for MIDI-CV,
-   send a CC with a nonzero controller number to select the first of four
-   controllers, or send pitch bend to select it for the first output.
+1. Tap and release Learn. Send one of the following within four seconds.
    If the window expires, the current settings stay active.
-2. In MIDI-CV mode, send CC 68 with value 127 for legato or 0 for a brief
+   - **CC Mode** — send a CC from 1 to 124 to select four consecutive
+     controllers starting with that number.
+   - **Pitch Bend Mode** — move the pitch wheel. Output a follows the
+     wheel and outputs b–d follow CC1–3.
+   - **Note Mode** — play a note. Outputs a–d provide gate, trigger,
+     velocity CV and note CV.
+2. In Note Mode, send CC 68 with value 127 for legato or 0 for a brief
    gate retrigger on each new note.
 3. To keep the settings after power-off, hold Learn until the LED goes out
    (about four seconds), then release. The module saves once during the hold.
@@ -195,7 +200,7 @@ images stay outside the manifest.
 ## Earlier updates
 
 - 2023/12/10 - Initial commit of all MIDI hex files
-- 2023/12/10 - Corrected MIDI-CV mode on mcc/4 (v1.1.1)
+- 2023/12/10 - Corrected Note Mode on mcc/4 (v1.1.1)
 - 2023/12/11 - Added ATTiny85 and ATTiny25-based firmware
 - 2024/03/10 - updated all MIDI modules with improved state machine (note on/off processing was faulty in the case of running status).
 - 2024/03/23 - Version 1.3.0 of mb/1 — improved system-exclusive handling and other small improvements
@@ -228,4 +233,4 @@ images stay outside the manifest.
   - Updated mco* hex files as they have been reported as not working correctly (sorry about that).
   - Added hex files for pa/4, env4 and umdx modules
 - 2026/04/27 - Updated mcc/4 firmware (mcc-4_ATtiny412_v2.1.0.hex):
-  -  'MIDI-CV' mode now supports legato. Default is that the gate signal drops for 5ms on each new note. MIDI CC 68 is used to enable/disable this.
+  -  Note Mode now supports legato. Default is that the gate signal drops for 5ms on each new note. MIDI CC 68 is used to enable/disable this.
