@@ -22,8 +22,8 @@ one of these complete SysEx messages in hex.
 
 | Mode | Message |
 | --- | --- |
-| Four controllers | `F0 00 22 13 00 05 01 00 bb F7` |
-| MIDI-CV | `F0 00 22 13 00 05 01 01 F7` |
+| MIDI CC | `F0 00 22 13 00 05 01 00 bb F7` |
+| Note-on | `F0 00 22 13 00 05 01 01 F7` |
 
 Replace `bb` with the first controller number from `01` to `7C` (1–124
 decimal). For example, `0A` selects CC10–13.
